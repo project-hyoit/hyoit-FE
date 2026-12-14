@@ -1,11 +1,17 @@
 import BottomTabBar from "@/src/shared/ui/BottomTabBar";
 import { IconSymbol } from "@/src/shared/ui/IconSymbol";
-import { Tabs } from "expo-router";
+import { useOnlineHeartbeat } from "@/src/shared/features/presence";
+import { usePushNotifications } from "@/src/shared/features/push-notifications";
+import { router, Tabs } from "expo-router";
 
 const ACTIVE = "#1E90FF";
 const INACTIVE = "#D9D9D9";
 
 export default function ParentTabsLayout() {
+  useOnlineHeartbeat();
+  // 안부·디데이 알림을 누르면 안부 화면으로 이동한다.
+  usePushNotifications(() => router.push("/(parent)/(tabs)/check-in"));
+
   return (
     <Tabs
       tabBar={(props) => <BottomTabBar {...props} />}

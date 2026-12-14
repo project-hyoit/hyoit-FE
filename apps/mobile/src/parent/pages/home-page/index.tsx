@@ -11,6 +11,7 @@ import { useFamilyMembersQuery } from "@/src/shared/entities/family";
 import { toMainViewModel, useMainQuery } from "@/src/shared/entities/main";
 import { useAnbuHistoryQuery } from "@/src/shared/entities/notification";
 import { toWeatherCard, useWeatherQuery } from "@/src/shared/entities/weather";
+import { useWeatherCoordinates } from "@/src/shared/features/weather-location";
 import { resolveHomeStatus } from "./resolveHomeStatus";
 import {
   HomeCardGrid,
@@ -22,10 +23,8 @@ import {
 export default function HomePage() {
   const { data: mainData } = useMainQuery();
   const main = mainData ? toMainViewModel(mainData) : undefined;
-  const { data: weatherData } = useWeatherQuery({
-    lat: 37.5665,
-    lon: 126.978,
-  });
+  const weatherCoordinates = useWeatherCoordinates();
+  const { data: weatherData } = useWeatherQuery(weatherCoordinates);
   const weather = weatherData ? toWeatherCard(weatherData) : undefined;
   const profileName = main?.name ?? "효잇";
   const { data: familyMembers = [] } = useFamilyMembersQuery();
@@ -58,7 +57,7 @@ export default function HomePage() {
           name={profileName}
           hasNotification={pendingReceivedCount > 0}
           onPressNotification={moveToCheckIn}
-          onPressSetting={() => {}}
+          onPressSetting={() => router.push("/(parent)/(tabs)/profile")}
         />
 
         <HomeStatusBanner
@@ -73,10 +72,11 @@ export default function HomePage() {
         />
 
         <HomeCardGrid
-          onPressWeather={() => {}}
           onPressRecentGreeting={moveToCheckIn}
           onPressGame={() => router.push("/(parent)/(tabs)/game")}
-          onPressHelp={() => {}}
+          onPressHelp={() =>
+            router.push("/(parent)/(tabs)/profile/help" as never)
+          }
           weather={weather}
           recentGreetingCount={pendingReceivedCount}
         />

@@ -5,13 +5,13 @@ type HomeFeatureCardProps = {
   eyebrow: string;
   title: string;
   description: string;
-  ctaLabel: string;
+  ctaLabel?: string;
   image?: ImageSourcePropType;
   backgroundColor: string;
   ctaColor: string;
   visual?: string;
   badgeCount?: number;
-  onPress: () => void;
+  onPress?: () => void;
 };
 
 export default function HomeFeatureCard({
@@ -35,16 +35,20 @@ export default function HomeFeatureCard({
         },
       ]}
       onPress={onPress}
+      disabled={!onPress}
     >
       <View style={s.textArea}>
         <Text style={s.eyebrow}>{eyebrow}</Text>
         <Text style={s.title}>{title}</Text>
         <Text style={s.description}>{description}</Text>
 
-        <View style={[s.cta, { borderColor: ctaColor }]}>
-          <Text style={[s.ctaText, { color: ctaColor }]}>{ctaLabel}</Text>
-          <Text style={[s.ctaText, { color: ctaColor }]}>›</Text>
-        </View>
+        {/* 이동할 화면이 없는 카드는 "확인하기" 버튼을 숨겨 누를 수 있다는 오해를 막는다. */}
+        {onPress && ctaLabel ? (
+          <View style={[s.cta, { borderColor: ctaColor }]}>
+            <Text style={[s.ctaText, { color: ctaColor }]}>{ctaLabel}</Text>
+            <Text style={[s.ctaText, { color: ctaColor }]}>›</Text>
+          </View>
+        ) : null}
       </View>
 
       <View style={s.visualArea}>

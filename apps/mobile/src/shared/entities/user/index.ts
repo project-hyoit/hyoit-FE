@@ -1,4 +1,5 @@
 export { getProfile } from "./api/getProfile";
+export { sendHeartbeat, type OnlineStatus } from "./api/heartbeat";
 export {
   deleteAccount,
   updateProfile,

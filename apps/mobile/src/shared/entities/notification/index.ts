@@ -9,6 +9,11 @@ export {
   updateNotificationSettings,
 } from "./api/notification";
 export {
+  registerDeviceToken,
+  unregisterDeviceToken,
+  type DeviceTokenRequest,
+} from "./api/deviceToken";
+export {
   notificationSettingsQueryKey,
   useNotificationSettingsQuery,
   useUpdateNotificationSettingsMutation,

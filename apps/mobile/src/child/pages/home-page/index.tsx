@@ -9,6 +9,7 @@ import { toDdayItems, useDdayListQuery } from "@/src/shared/entities/dday";
 import { useOnboardingStore } from "@/src/shared/entities/onboarding/model/onboarding.store";
 import { toMainViewModel, useMainQuery } from "@/src/shared/entities/main";
 import { toWeatherCard, useWeatherQuery } from "@/src/shared/entities/weather";
+import { useWeatherCoordinates } from "@/src/shared/features/weather-location";
 import { useFamilyMembersQuery } from "@/src/shared/entities/family";
 import HyoitLogo from "@/src/shared/assets/hyoit_logo_home.png";
 import {
@@ -34,10 +35,8 @@ export default function ChildHomePage() {
   const onboardingName = useOnboardingStore((state) => state.name.trim());
   const { data: mainData } = useMainQuery();
   const main = mainData ? toMainViewModel(mainData) : undefined;
-  const { data: weatherData } = useWeatherQuery({
-    lat: 37.5665,
-    lon: 126.978,
-  });
+  const weatherCoordinates = useWeatherCoordinates();
+  const { data: weatherData } = useWeatherQuery(weatherCoordinates);
   const weather = weatherData ? toWeatherCard(weatherData) : undefined;
   const childName = (main?.name ?? onboardingName) || "효잇";
   const { data: ddayData = [] } = useDdayListQuery();
@@ -229,7 +228,7 @@ export default function ChildHomePage() {
 
           <View style={styles.cardRow}>
             <View style={styles.cardCol}>
-              <HomeCard onPress={() => {}}>
+              <HomeCard>
                 <Text style={styles.cardEyebrow}>오늘의 한마디</Text>
                 <Text style={styles.cardBodyText}>
                   오늘도{"\n"}따뜻한 하루{"\n"}보내세요 🍀
@@ -241,7 +240,7 @@ export default function ChildHomePage() {
             </View>
 
             <View style={styles.cardCol}>
-              <HomeCard onPress={() => {}}>
+              <HomeCard>
                 <Text style={styles.cardEyebrow}>오늘의 날씨</Text>
                 <View style={styles.weatherRow}>
                   <Text style={styles.weatherTemp}>
@@ -273,8 +272,11 @@ function HomeCard({
   onPress,
 }: {
   children: ReactNode;
-  onPress: () => void;
+  onPress?: () => void;
 }) {
+  // 이동할 화면이 없는 정보 카드는 누를 수 없는 일반 카드로 보여준다.
+  if (!onPress) return <View style={styles.smallCard}>{children}</View>;
+
   return (
     <Pressable style={styles.smallCard} onPress={onPress}>
       {children}
