@@ -4,9 +4,11 @@ import { getWeather } from "../api/getWeather";
 
 export const weatherQueryKey = ["weather"] as const;
 
-export function useWeatherQuery(query: WeatherQuery) {
+/** query가 null이면(좌표를 아직 정하는 중) 요청하지 않고 기다린다. */
+export function useWeatherQuery(query: WeatherQuery | null) {
   return useQuery({
-    queryKey: [...weatherQueryKey, query.lat, query.lon, query.date],
-    queryFn: () => getWeather(query),
+    queryKey: [...weatherQueryKey, query?.lat, query?.lon, query?.date],
+    queryFn: () => getWeather(query as WeatherQuery),
+    enabled: query !== null,
   });
 }
