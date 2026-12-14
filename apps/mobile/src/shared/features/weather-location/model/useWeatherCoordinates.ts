@@ -9,6 +9,8 @@ import {
 
 /** 위치를 못 받으면 이 시간 뒤에 기본 좌표로 넘어가 날씨가 계속 비어 있지 않게 한다. */
 const LOCATION_TIMEOUT_MS = 8_000;
+/** 이보다 오래된 마지막 위치는 다른 지역일 수 있어 쓰지 않고 새로 측정한다. */
+const LAST_KNOWN_MAX_AGE_MS = 30 * 60_000;
 
 function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T | null> {
   return Promise.race([
@@ -21,9 +23,11 @@ async function readDeviceCoordinates(): Promise<Coordinates> {
   const { granted } = await Location.requestForegroundPermissionsAsync();
   if (!granted) return DEFAULT_COORDINATES;
 
-  // 최근 위치가 있으면 바로 쓰고, 없을 때만 새로 측정한다.
+  // 30분 안의 최근 위치가 있으면 바로 쓰고, 없을 때만 새로 측정한다.
   const position =
-    (await Location.getLastKnownPositionAsync()) ??
+    (await Location.getLastKnownPositionAsync({
+      maxAge: LAST_KNOWN_MAX_AGE_MS,
+    })) ??
     (await withTimeout(
       Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low }),
       LOCATION_TIMEOUT_MS,
