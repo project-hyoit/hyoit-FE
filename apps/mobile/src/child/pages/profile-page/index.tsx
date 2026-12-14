@@ -1,5 +1,6 @@
 import { logout, useAuthStore } from "@hyoit/auth";
 import { unregisterPushToken } from "@/src/shared/features/push-notifications";
+import { useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useState } from "react";
 import {
@@ -27,6 +28,7 @@ export default function ChildProfilePage() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
   const resetAuth = useAuthStore((state) => state.resetAuth);
+  const queryClient = useQueryClient();
   const { data: profileData } = useProfileQuery();
   const { data: familyMembers = [] } = useFamilyMembersQuery();
   const profile = profileData ? toProfileViewModel(profileData) : undefined;
@@ -41,6 +43,10 @@ export default function ChildProfilePage() {
       await unregisterPushToken();
       await logout();
     } finally {
+      // 같은 기기에 다른 계정이 로그인해도 이전 사용자 데이터가 보이지 않게
+      // 캐시를 비운다(data-policy 7-3).
+      await queryClient.cancelQueries();
+      queryClient.clear();
       resetAuth();
       setIsLogoutModalOpen(false);
       router.replace("/(entry)/login");
