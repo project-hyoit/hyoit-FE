@@ -1,11 +1,14 @@
 import BottomTabBar from "@/src/shared/ui/BottomTabBar";
 import { IconSymbol } from "@/src/shared/ui/IconSymbol";
+import { useOnlineHeartbeat } from "@/src/shared/features/presence";
 import { Tabs } from "expo-router";
 
 const ACTIVE = "#1E90FF";
 const INACTIVE = "#D9D9D9";
 
 export default function ParentTabsLayout() {
+  useOnlineHeartbeat();
+
   return (
     <Tabs
       tabBar={(props) => <BottomTabBar {...props} />}
