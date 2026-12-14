@@ -3,19 +3,18 @@ import test from "node:test";
 import { registerPushToken } from "./registerPushToken.ts";
 
 function createDeps(overrides = {}) {
-  const calls = { request: 0, getToken: [], register: [] };
+  const calls = { request: 0, getToken: 0, register: [] };
   const deps = {
     isDevice: true,
     platform: "android",
-    projectId: "project-1",
     getPermission: async () => "granted",
     requestPermission: async () => {
       calls.request += 1;
       return "granted";
     },
-    getToken: async (projectId) => {
-      calls.getToken.push(projectId);
-      return "ExponentPushToken[abc]";
+    getToken: async () => {
+      calls.getToken += 1;
+      return "fcm-device-token";
     },
     register: async (request) => {
       calls.register.push(request);
@@ -25,15 +24,14 @@ function createDeps(overrides = {}) {
   return { deps, calls };
 }
 
-test("registers the Expo push token with the platform", async () => {
+test("registers the device FCM token with the platform", async () => {
   const { deps, calls } = createDeps();
 
   const result = await registerPushToken(deps);
 
-  assert.deepEqual(result, { status: "registered", token: "ExponentPushToken[abc]" });
-  assert.deepEqual(calls.getToken, ["project-1"]);
+  assert.deepEqual(result, { status: "registered", token: "fcm-device-token" });
   assert.deepEqual(calls.register, [
-    { token: "ExponentPushToken[abc]", platform: "android" },
+    { token: "fcm-device-token", platform: "android" },
   ]);
   assert.equal(calls.request, 0);
 });
@@ -57,19 +55,25 @@ test("does not ask again or register when permission is denied", async () => {
   assert.equal(calls.register.length, 0);
 });
 
-test("skips on simulators and when the EAS project id is missing", async () => {
-  const simulator = createDeps({ isDevice: false });
-  assert.deepEqual(await registerPushToken(simulator.deps), {
+test("skips on simulators", async () => {
+  const { deps, calls } = createDeps({ isDevice: false });
+
+  assert.deepEqual(await registerPushToken(deps), {
     status: "skipped",
     reason: "not-device",
   });
+  assert.equal(calls.getToken, 0);
+});
 
-  const noProject = createDeps({ projectId: undefined });
-  assert.deepEqual(await registerPushToken(noProject.deps), {
+test("skips iOS because its device token is an APNs token, not FCM", async () => {
+  const { deps, calls } = createDeps({ platform: "ios" });
+
+  assert.deepEqual(await registerPushToken(deps), {
     status: "skipped",
-    reason: "no-project-id",
+    reason: "unsupported-platform",
   });
-  assert.equal(noProject.calls.register.length, 0);
+  assert.equal(calls.request, 0);
+  assert.equal(calls.getToken, 0);
 });
 
 test("propagates a backend registration failure", async () => {

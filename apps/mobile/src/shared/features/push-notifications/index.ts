@@ -1,4 +1,6 @@
 export {
+  isPushSupportedPlatform,
+  PUSH_SUPPORTED_PLATFORMS,
   registerPushToken,
   type PushRegistrationDeps,
   type PushRegistrationResult,

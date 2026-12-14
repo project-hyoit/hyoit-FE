@@ -9,14 +9,14 @@ function createDeps(overrides = {}) {
     pendingRegistration: null,
     readKnownToken: () => null,
     isDevice: true,
-    projectId: "project-1",
+    platform: "android",
     getPermission: async () => {
       calls.getPermission += 1;
       return "granted";
     },
     getToken: async () => {
       calls.getToken += 1;
-      return "ExponentPushToken[device]";
+      return "fcm-device-token";
     },
     unregister: async (token) => {
       calls.unregister.push(token);
@@ -27,10 +27,10 @@ function createDeps(overrides = {}) {
 }
 
 test("unregisters the token registered in this session", async () => {
-  const { deps, calls } = createDeps({ knownToken: "ExponentPushToken[known]" });
+  const { deps, calls } = createDeps({ knownToken: "fcm-known-token" });
 
   assert.equal(await unregisterPushTokenWith(deps), "unregistered");
-  assert.deepEqual(calls.unregister, ["ExponentPushToken[known]"]);
+  assert.deepEqual(calls.unregister, ["fcm-known-token"]);
   assert.equal(calls.getToken, 0);
 });
 
@@ -38,7 +38,7 @@ test("waits for an in-flight registration before logging out", async () => {
   let token = null;
   const pendingRegistration = new Promise((resolve) =>
     setTimeout(() => {
-      token = "ExponentPushToken[late]";
+      token = "fcm-late-token";
       resolve();
     }, 5),
   );
@@ -49,7 +49,7 @@ test("waits for an in-flight registration before logging out", async () => {
 
   await unregisterPushTokenWith(deps);
 
-  assert.deepEqual(calls.unregister, ["ExponentPushToken[late]"]);
+  assert.deepEqual(calls.unregister, ["fcm-late-token"]);
   assert.equal(calls.getToken, 0);
 });
 
@@ -60,7 +60,7 @@ test("reads the device token when registration failed this session", async () =>
 
   await unregisterPushTokenWith(deps);
 
-  assert.deepEqual(calls.unregister, ["ExponentPushToken[device]"]);
+  assert.deepEqual(calls.unregister, ["fcm-device-token"]);
 });
 
 test("never asks for permission and skips when it is not granted", async () => {
@@ -71,11 +71,11 @@ test("never asks for permission and skips when it is not granted", async () => {
   assert.equal(calls.unregister.length, 0);
 });
 
-test("skips on simulators or without an EAS project id", async () => {
+test("skips on simulators and on platforms without FCM push", async () => {
   const simulator = createDeps({ isDevice: false });
   assert.equal(await unregisterPushTokenWith(simulator.deps), "skipped");
 
-  const noProject = createDeps({ projectId: undefined });
-  assert.equal(await unregisterPushTokenWith(noProject.deps), "skipped");
-  assert.equal(noProject.calls.getPermission, 0);
+  const ios = createDeps({ platform: "ios" });
+  assert.equal(await unregisterPushTokenWith(ios.deps), "skipped");
+  assert.equal(ios.calls.getPermission, 0);
 });

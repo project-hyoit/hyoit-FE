@@ -1,4 +1,3 @@
-import Constants from "expo-constants";
 import * as Device from "expo-device";
 import * as Notifications from "expo-notifications";
 import { useEffect, useRef } from "react";
@@ -33,10 +32,9 @@ let pendingRegistration: Promise<void> | null = null;
  */
 const handledResponseIds = new Set<string>();
 
-function getProjectId(): string | undefined {
-  return (
-    Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId
-  );
+/** 기기의 FCM 토큰(Android). 백엔드가 Firebase Admin SDK로 이 토큰에 직접 보낸다. */
+async function getDeviceFcmToken(): Promise<string> {
+  return String((await Notifications.getDevicePushTokenAsync()).data);
 }
 
 async function ensureAndroidChannel() {
@@ -54,12 +52,10 @@ async function registerThisDevice() {
   const result = await registerPushToken({
     isDevice: Device.isDevice,
     platform: Platform.OS,
-    projectId: getProjectId(),
     getPermission: async () => (await Notifications.getPermissionsAsync()).status,
     requestPermission: async () =>
       (await Notifications.requestPermissionsAsync()).status,
-    getToken: async (projectId) =>
-      (await Notifications.getExpoPushTokenAsync({ projectId })).data,
+    getToken: getDeviceFcmToken,
     register: registerDeviceToken,
   });
 
@@ -89,10 +85,9 @@ export async function unregisterPushToken(): Promise<void> {
       pendingRegistration,
       readKnownToken: () => registeredToken,
       isDevice: Device.isDevice,
-      projectId: getProjectId(),
+      platform: Platform.OS,
       getPermission: async () => (await Notifications.getPermissionsAsync()).status,
-      getToken: async (projectId) =>
-        (await Notifications.getExpoPushTokenAsync({ projectId })).data,
+      getToken: getDeviceFcmToken,
       unregister: (token) =>
         unregisterDeviceToken({ token, platform: Platform.OS }),
     });
@@ -105,7 +100,7 @@ export async function unregisterPushToken(): Promise<void> {
 
 /**
  * 로그인한 화면에서 한 번 호출한다.
- * - 알림 권한을 받고 이 기기의 푸시 토큰을 서버에 등록한다.
+ * - 알림 권한을 받고 이 기기의 FCM 토큰을 서버에 등록한다(현재 Android만).
  * - 사용자가 알림을 눌러 앱을 열면 onOpenNotification을 부른다.
  */
 export function usePushNotifications(onOpenNotification: () => void) {

@@ -1,4 +1,7 @@
-import type { PermissionStatus } from "./registerPushToken";
+import {
+  isPushSupportedPlatform,
+  type PermissionStatus,
+} from "./registerPushToken.ts";
 
 export interface PushUnregistrationDeps {
   /** 이번 실행에서 등록에 성공한 토큰. 아직 등록 전이거나 실패했으면 null. */
@@ -8,9 +11,10 @@ export interface PushUnregistrationDeps {
   /** 등록 결과를 다시 읽는다(대기 후 값이 생겼을 수 있다). */
   readKnownToken: () => string | null;
   isDevice: boolean;
-  projectId: string | null | undefined;
+  platform: string;
   getPermission: () => Promise<PermissionStatus>;
-  getToken: (projectId: string) => Promise<string>;
+  /** 기기의 FCM 토큰을 가져온다. */
+  getToken: () => Promise<string>;
   unregister: (token: string) => Promise<void>;
 }
 
@@ -31,9 +35,11 @@ export async function unregisterPushTokenWith(
   }
 
   if (!token) {
-    if (!deps.isDevice || !deps.projectId) return "skipped";
+    if (!deps.isDevice || !isPushSupportedPlatform(deps.platform)) {
+      return "skipped";
+    }
     if ((await deps.getPermission()) !== "granted") return "skipped";
-    token = await deps.getToken(deps.projectId);
+    token = await deps.getToken();
   }
 
   await deps.unregister(token);
