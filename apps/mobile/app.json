@@ -1,10 +1,10 @@
 {
   "expo": {
-    "name": "hyoit-rn",
-    "slug": "hyoit-rn",
+    "name": "효잇",
+    "slug": "hyoit",
     "version": "1.0.0",
     "orientation": "portrait",
-    "scheme": "hyoitrn",
+    "scheme": "hyoit",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
@@ -23,7 +23,7 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/splash-icon.png",
+          "image": "./assets/images/hyoit-app-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
           "backgroundColor": "#ffffff"
