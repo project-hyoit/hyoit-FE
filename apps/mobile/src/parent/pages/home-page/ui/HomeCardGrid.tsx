@@ -10,7 +10,6 @@ type WeatherCardData = {
 };
 
 type HomeCardGridProps = {
-  onPressWeather: () => void;
   onPressRecentGreeting: () => void;
   onPressGame: () => void;
   onPressHelp: () => void;
@@ -19,7 +18,6 @@ type HomeCardGridProps = {
 };
 
 export default function HomeCardGrid({
-  onPressWeather,
   onPressRecentGreeting,
   onPressGame,
   onPressHelp,
@@ -38,11 +36,9 @@ export default function HomeCardGrid({
                 ? `${weather.sky}\n최고 ${weather.maxTemperature} / 최저 ${weather.minTemperature}`
                 : "날씨를 불러오는 중이에요."
             }
-            ctaLabel="확인하기"
             backgroundColor="#FFF7DC"
             ctaColor="#7A5A00"
             visual="🌤️"
-            onPress={onPressWeather}
           />
         </View>
 

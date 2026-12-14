@@ -58,7 +58,7 @@ export default function HomePage() {
           name={profileName}
           hasNotification={pendingReceivedCount > 0}
           onPressNotification={moveToCheckIn}
-          onPressSetting={() => {}}
+          onPressSetting={() => router.push("/(parent)/(tabs)/profile")}
         />
 
         <HomeStatusBanner
@@ -73,10 +73,11 @@ export default function HomePage() {
         />
 
         <HomeCardGrid
-          onPressWeather={() => {}}
           onPressRecentGreeting={moveToCheckIn}
           onPressGame={() => router.push("/(parent)/(tabs)/game")}
-          onPressHelp={() => {}}
+          onPressHelp={() =>
+            router.push("/(parent)/(tabs)/profile/help" as never)
+          }
           weather={weather}
           recentGreetingCount={pendingReceivedCount}
         />
