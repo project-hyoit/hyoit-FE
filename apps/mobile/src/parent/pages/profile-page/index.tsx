@@ -1,4 +1,5 @@
 import { logout, useAuthStore } from "@hyoit/auth";
+import { unregisterPushToken } from "@/src/shared/features/push-notifications";
 import { router } from "expo-router";
 import { useState } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
@@ -32,6 +33,7 @@ export default function ProfilePage() {
 
   const handleLogout = async () => {
     try {
+      await unregisterPushToken();
       await logout();
     } finally {
       resetAuth();
